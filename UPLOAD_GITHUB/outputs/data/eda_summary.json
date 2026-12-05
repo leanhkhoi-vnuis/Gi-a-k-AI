@@ -1,0 +1,470 @@
+{
+  "metadata": {
+    "source_file": "C:\\Users\\Admin\\OneDrive\\Đính kèm\\The khoile\\outputs\\data\\clean_enriched.csv",
+    "total_clean_rows": 45120,
+    "completed_rows": 39834,
+    "std_convention": "sample standard deviation (ddof=1)",
+    "elapsed_ms": 1549.0
+  },
+  "descriptive_stats_completed": {
+    "revenue_vnd": {
+      "count": 39834,
+      "mean": 298366.45453632576,
+      "median": 258084.0,
+      "std": 397216.79243806185,
+      "std_ddof": 1,
+      "min": 34450.0,
+      "p25": 142936.0,
+      "p75": 393432.0,
+      "iqr": 250496.0,
+      "max": 19266000.0,
+      "sum": 11885129350.0
+    },
+    "shelf_days_remaining": {
+      "count": 39834,
+      "mean": 7.0176733443791735,
+      "median": 7.0,
+      "std": 4.305686823207829,
+      "std_ddof": 1,
+      "min": 0.0,
+      "p25": 3.0,
+      "p75": 11.0,
+      "iqr": 8.0,
+      "max": 14.0,
+      "sum": 279542.0
+    },
+    "discount_rate": {
+      "count": 39834,
+      "mean": 0.12619671637294774,
+      "median": 0.1,
+      "std": 0.10011797355764761,
+      "std_ddof": 1,
+      "min": 0.0,
+      "p25": 0.05,
+      "p75": 0.19,
+      "iqr": 0.14,
+      "max": 0.47,
+      "sum": 5026.92
+    },
+    "gross_margin_revenue_gt_0": {
+      "count": 39834,
+      "mean": 0.18182087277200382,
+      "median": 0.221053,
+      "std": 0.11228060218502432,
+      "std_ddof": 1,
+      "min": -0.47017,
+      "p25": 0.129412,
+      "p75": 0.263158,
+      "iqr": 0.133746,
+      "max": 0.333521,
+      "sum": 7242.6526460000005
+    },
+    "revenue_excluding_qty_outliers": {
+      "count": 39760,
+      "mean": 285292.8240945674,
+      "median": 257244.0,
+      "std": 167293.42193750278,
+      "std_ddof": 1,
+      "min": 34450.0,
+      "p25": 142800.0,
+      "p75": 392955.0,
+      "iqr": 250155.0,
+      "max": 832500.0,
+      "sum": 11343242686.0
+    }
+  },
+  "correlations_completed": {
+    "shelf_days_vs_discount_rate": {
+      "valid_pairs": 39834,
+      "primary_method": "spearman",
+      "spearman_rho": -0.5554958669899066,
+      "spearman_p_value": 0.0,
+      "pearson_r": -0.5999846846685708,
+      "pearson_p_value": 0.0
+    },
+    "discount_rate_vs_gross_margin": {
+      "valid_pairs": 39834,
+      "spearman_rho": -0.9388636439301664,
+      "spearman_p_value": 0.0
+    }
+  },
+  "near_expiry_eda_preview": {
+    "near_expiry_le_3": {
+      "count": 10410,
+      "share_completed": 0.2613345383340865,
+      "mean_discount_rate": 0.25917675312199806,
+      "median_discount_rate": 0.26,
+      "mean_tx_gross_margin": 0.04168193986551393,
+      "total_revenue": 2639640972.0,
+      "total_gross_profit": 130336460.0
+    },
+    "regular_gt_3": {
+      "count": 29424,
+      "share_completed": 0.7386654616659135,
+      "mean_discount_rate": 0.07914933387710714,
+      "median_discount_rate": 0.08,
+      "mean_tx_gross_margin": 0.23140102134312124,
+      "total_revenue": 9245488378.0,
+      "total_gross_profit": 2186764238.0
+    }
+  },
+  "q3_vs_q4_preview": {
+    "q3_gross_profit": 640899766.0,
+    "q4_gross_profit": 390332128.0,
+    "gp_diff_q4_minus_q3": -250567638.0
+  },
+  "monthly_trend": [
+    {
+      "month": "2025-01",
+      "revenue": 1052054743,
+      "gross_profit": 217113363,
+      "completed_tx": 3384,
+      "gross_margin_pct": 20.63707848328193
+    },
+    {
+      "month": "2025-02",
+      "revenue": 948938336,
+      "gross_profit": 197863466,
+      "completed_tx": 3165,
+      "gross_margin_pct": 20.851035150928922
+    },
+    {
+      "month": "2025-03",
+      "revenue": 1032337214,
+      "gross_profit": 214438314,
+      "completed_tx": 3367,
+      "gross_margin_pct": 20.772118944459557
+    },
+    {
+      "month": "2025-04",
+      "revenue": 1012701432,
+      "gross_profit": 213589482,
+      "completed_tx": 3296,
+      "gross_margin_pct": 21.09106151634236
+    },
+    {
+      "month": "2025-05",
+      "revenue": 1080737796,
+      "gross_profit": 224334976,
+      "completed_tx": 3423,
+      "gross_margin_pct": 20.757576613893125
+    },
+    {
+      "month": "2025-06",
+      "revenue": 1035515373,
+      "gross_profit": 218529203,
+      "completed_tx": 3265,
+      "gross_margin_pct": 21.103424313914072
+    },
+    {
+      "month": "2025-07",
+      "revenue": 1067398054,
+      "gross_profit": 222301074,
+      "completed_tx": 3482,
+      "gross_margin_pct": 20.826445501464256
+    },
+    {
+      "month": "2025-08",
+      "revenue": 1013835334,
+      "gross_profit": 211340914,
+      "completed_tx": 3387,
+      "gross_margin_pct": 20.8456843939511
+    },
+    {
+      "month": "2025-09",
+      "revenue": 999372738,
+      "gross_profit": 207257778,
+      "completed_tx": 3298,
+      "gross_margin_pct": 20.738786452667874
+    },
+    {
+      "month": "2025-10",
+      "revenue": 895977206,
+      "gross_profit": 131238218,
+      "completed_tx": 3285,
+      "gross_margin_pct": 14.647495172996623
+    },
+    {
+      "month": "2025-11",
+      "revenue": 886631326,
+      "gross_profit": 128701790,
+      "completed_tx": 3261,
+      "gross_margin_pct": 14.515818043631812
+    },
+    {
+      "month": "2025-12",
+      "revenue": 859629798,
+      "gross_profit": 130392120,
+      "completed_tx": 3221,
+      "gross_margin_pct": 15.168403922638335
+    }
+  ],
+  "category_breakdown": [
+    {
+      "category": "MEAT",
+      "revenue": 3062833835,
+      "gross_profit": 604451389,
+      "gross_margin_pct": 19.735036948225435
+    },
+    {
+      "category": "FRUIT",
+      "revenue": 3020167731,
+      "gross_profit": 587672055,
+      "gross_margin_pct": 19.458258856550906
+    },
+    {
+      "category": "DAIRY",
+      "revenue": 3050001820,
+      "gross_profit": 584933344,
+      "gross_margin_pct": 19.178130982230037
+    },
+    {
+      "category": "VEGETABLE",
+      "revenue": 2752125964,
+      "gross_profit": 540043910,
+      "gross_margin_pct": 19.622790419632118
+    }
+  ],
+  "region_breakdown": [
+    {
+      "region": "BAC",
+      "revenue": 4020581456,
+      "gross_profit": 801184366,
+      "gross_margin_pct": 19.927077084941917
+    },
+    {
+      "region": "TRUNG",
+      "revenue": 3931689489,
+      "gross_profit": 780354029,
+      "gross_margin_pct": 19.847804135684125
+    },
+    {
+      "region": "NAM",
+      "revenue": 3932858405,
+      "gross_profit": 735562303,
+      "gross_margin_pct": 18.702994800546346
+    }
+  ],
+  "shelf_days_breakdown": [
+    {
+      "shelf_days_remaining": 0,
+      "tx_count": 2576,
+      "mean_discount": 0.25913431677018633,
+      "median_discount": 0.26,
+      "mean_gm": 0.040510689052795035
+    },
+    {
+      "shelf_days_remaining": 1,
+      "tx_count": 2586,
+      "mean_discount": 0.25906805877803557,
+      "median_discount": 0.26,
+      "mean_gm": 0.042250241299303944
+    },
+    {
+      "shelf_days_remaining": 2,
+      "tx_count": 2671,
+      "mean_discount": 0.2582366154998128,
+      "median_discount": 0.26,
+      "mean_gm": 0.044304967053538
+    },
+    {
+      "shelf_days_remaining": 3,
+      "tx_count": 2577,
+      "mean_discount": 0.26030267753201397,
+      "median_discount": 0.26,
+      "mean_gm": 0.03956374388824214
+    },
+    {
+      "shelf_days_remaining": 4,
+      "tx_count": 2801,
+      "mean_discount": 0.07901463762941806,
+      "median_discount": 0.08,
+      "mean_gm": 0.23170336808282754
+    },
+    {
+      "shelf_days_remaining": 5,
+      "tx_count": 2761,
+      "mean_discount": 0.07742122419413255,
+      "median_discount": 0.08,
+      "mean_gm": 0.23273879355306049
+    },
+    {
+      "shelf_days_remaining": 6,
+      "tx_count": 2644,
+      "mean_discount": 0.07950832072617246,
+      "median_discount": 0.08,
+      "mean_gm": 0.23060540506807867
+    },
+    {
+      "shelf_days_remaining": 7,
+      "tx_count": 2606,
+      "mean_discount": 0.08003837298541827,
+      "median_discount": 0.08,
+      "mean_gm": 0.23154470567920182
+    },
+    {
+      "shelf_days_remaining": 8,
+      "tx_count": 2648,
+      "mean_discount": 0.0784441087613293,
+      "median_discount": 0.08,
+      "mean_gm": 0.23079096714501512
+    },
+    {
+      "shelf_days_remaining": 9,
+      "tx_count": 2627,
+      "mean_discount": 0.07884278644842026,
+      "median_discount": 0.08,
+      "mean_gm": 0.2297878287019414
+    },
+    {
+      "shelf_days_remaining": 10,
+      "tx_count": 2697,
+      "mean_discount": 0.07977011494252874,
+      "median_discount": 0.08,
+      "mean_gm": 0.23153955209492028
+    },
+    {
+      "shelf_days_remaining": 11,
+      "tx_count": 2655,
+      "mean_discount": 0.07915254237288136,
+      "median_discount": 0.08,
+      "mean_gm": 0.23104429604519772
+    },
+    {
+      "shelf_days_remaining": 12,
+      "tx_count": 2694,
+      "mean_discount": 0.08002598366740905,
+      "median_discount": 0.08,
+      "mean_gm": 0.23148152635486266
+    },
+    {
+      "shelf_days_remaining": 13,
+      "tx_count": 2636,
+      "mean_discount": 0.0790743550834598,
+      "median_discount": 0.08,
+      "mean_gm": 0.23167146016691958
+    },
+    {
+      "shelf_days_remaining": 14,
+      "tx_count": 2655,
+      "mean_discount": 0.07941619585687382,
+      "median_discount": 0.08,
+      "mean_gm": 0.23241259096045197
+    }
+  ],
+  "outliers": {
+    "total_is_outlier_qty": 74,
+    "total_is_outlier_revenue": 258,
+    "top_5_outliers": [
+      {
+        "record_id": "D07-019277",
+        "record_date": "2025-04-25",
+        "store_id": "U019",
+        "region": "TRUNG",
+        "product_id": "P078",
+        "category": "FRUIT",
+        "channel": "APP",
+        "segment": "NEW",
+        "quantity": 150,
+        "unit_price": 135200.0,
+        "unit_cost": 94640.0,
+        "discount_rate": 0.05,
+        "revenue": 19266000.0,
+        "gross_profit": 5070000.0,
+        "shelf_days_remaining": 13,
+        "source_file": "source_A.csv",
+        "source_row": 9639
+      },
+      {
+        "record_id": "D07-039075",
+        "record_date": "2025-01-14",
+        "store_id": "U017",
+        "region": "NAM",
+        "product_id": "P061",
+        "category": "VEGETABLE",
+        "channel": "PHONE",
+        "segment": "NEW",
+        "quantity": 150,
+        "unit_price": 139600.0,
+        "unit_cost": 102830.0,
+        "discount_rate": 0.1,
+        "revenue": 18846000.0,
+        "gross_profit": 3421500.0,
+        "shelf_days_remaining": 10,
+        "source_file": "source_A.csv",
+        "source_row": 19538
+      },
+      {
+        "record_id": "D07-018235",
+        "record_date": "2025-05-28",
+        "store_id": "U021",
+        "region": "BAC",
+        "product_id": "P116",
+        "category": "DAIRY",
+        "channel": "APP",
+        "segment": "NEW",
+        "quantity": 150,
+        "unit_price": 158600.0,
+        "unit_cost": 111020.0,
+        "discount_rate": 0.26,
+        "revenue": 17604600.0,
+        "gross_profit": 951600.0,
+        "shelf_days_remaining": 3,
+        "source_file": "source_A.csv",
+        "source_row": 9118
+      },
+      {
+        "record_id": "D07-010941",
+        "record_date": "2025-02-19",
+        "store_id": "U017",
+        "region": "NAM",
+        "product_id": "P113",
+        "category": "VEGETABLE",
+        "channel": "APP",
+        "segment": "NEW",
+        "quantity": 150,
+        "unit_price": 123500.0,
+        "unit_cost": 86450.0,
+        "discount_rate": 0.1,
+        "revenue": 16672500.0,
+        "gross_profit": 3705000.0,
+        "shelf_days_remaining": 7,
+        "source_file": "source_A.csv",
+        "source_row": 5471
+      },
+      {
+        "record_id": "D07-010420",
+        "record_date": "2025-06-16",
+        "store_id": "U009",
+        "region": "BAC",
+        "product_id": "P061",
+        "category": "VEGETABLE",
+        "channel": "PHONE",
+        "segment": "PRIORITY",
+        "quantity": 120,
+        "unit_price": 139600.0,
+        "unit_cost": 102830.0,
+        "discount_rate": 0.03,
+        "revenue": 16249440.0,
+        "gross_profit": 3909840.0,
+        "shelf_days_remaining": 6,
+        "source_file": "source_B.csv",
+        "source_row": 5210
+      }
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "title": "Hạn sử dụng còn lại <= 3 ngày làm tăng tỷ lệ giảm giá và làm suy giảm mạnh biên lợi nhuận gộp",
+      "statement": "Các giao dịch COMPLETED cận hạn (shelf_days_remaining <= 3) có discount_rate trung bình cao hơn đáng kể so với nhóm còn > 3 ngày, dẫn đến biên lợi nhuận gộp (SUM(g)/SUM(r)) của nhóm cận hạn thấp hơn rõ rệt và xuất hiện tỷ lệ đơn lỗ gộp (gross_profit < 0) cao hơn.",
+      "test_plan_task4": "So sánh discount_rate bình quân, biên lợi nhuận tổng SUM(g)/SUM(r), tỷ lệ đơn lỗ và cơ cấu theo category giữa hai nhóm shelf_days_remaining <= 3 và > 3."
+    },
+    {
+      "id": "H2",
+      "title": "Biến động lợi nhuận gộp từ Quý III sang Quý IV/2025 tập trung ở nhóm hàng cụ thể và liên quan đến sự thay đổi tỷ trọng bán cận hạn / sản lượng",
+      "statement": "Sự thay đổi lợi nhuận gộp giữa Quý III (07–09/2025) và Quý IV (10–12/2025) không phân bổ đồng đều giữa các nhóm hàng (VEGETABLE, FRUIT, MEAT, DAIRY) và các cửa hàng; trong đó nhóm hàng có tỷ trọng bán cận hạn hoặc biến động sản lượng mạnh sẽ đóng góp phần lớn vào chênh lệch Q4 - Q3.",
+      "test_plan_task4": "Phân rã biến động lợi nhuận gộp Q4 - Q3 theo từng chiều category, store_id/region, channel và segment; đối chiếu sự dịch chuyển tỷ trọng bán cận hạn và biên lợi nhuận giữa Q3 và Q4."
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+﻿segment,q3_completed_tx,q4_completed_tx,delta_completed_tx,q3_revenue,q4_revenue,delta_revenue,q3_gross_profit,q4_gross_profit,delta_gross_profit,pct_change_gp,contribution_pct_of_total_delta,q3_gross_margin_pct,q4_gross_margin_pct,q3_near_expiry_share_pct,q4_near_expiry_share_pct,q3_avg_discount_pct,q4_avg_discount_pct
+NEW,3424,3216,-208,1026228858,876369076,-149859782,215461628,125266854,-90194774,-41.86,36.00,21.00,14.29,25.44,26.52,11.28,16.05
+REGULAR,3352,3227,-125,1024908212,870193041,-154715171,216221242,129350809,-86870433,-40.18,34.67,21.10,14.86,26.01,25.84,11.52,15.80
+PRIORITY,3391,3324,-67,1029469056,895676213,-133792843,209216896,135714465,-73502431,-35.13,29.33,20.32,15.15,26.19,26.53,11.76,15.93

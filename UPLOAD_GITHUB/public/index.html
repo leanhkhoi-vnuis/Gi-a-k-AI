@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Analytics Agent — Tươi Mỗi Ngày (DA301 Đề 07)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-emerald-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">DA301 • ĐỀ 07</span>
+          <span class="text-xs text-slate-300">Thực thi trực tuyến bằng Python + Decimal (ROUND_HALF_UP)</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold mt-1">Data Analytics Agent — Chuỗi thực phẩm Tươi Mỗi Ngày</h1>
+        <p class="text-sm text-slate-300">Phân tích hiệu quả bán hàng (Q3 vs Q4/2025) &amp; rủi ro hạn sử dụng (≤ 3 ngày)</p>
+      </div>
+      <div id="apiHealthBadge" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 self-start sm:self-center">
+        Đang kiểm tra kết nối API...
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Control Panel -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Chọn kịch bản hoặc tải dữ liệu đầu vào</h2>
+          <p class="text-sm text-slate-500">Agent xử lý trực tiếp trên backend serverless (không dùng kết quả làm sẵn). Dữ liệu gốc luôn được bảo toàn nguyên vẹn.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <label class="cursor-pointer border-2 rounded-xl p-4 transition-all mode-card border-blue-600 bg-blue-50/40" data-mode="full_2025">
+          <div class="flex items-start gap-3">
+            <input type="radio" name="runMode" value="full_2025" checked class="mt-1 accent-blue-600" />
+            <div>
+              <div class="font-semibold text-slate-900">Toàn bộ lịch sử 2025</div>
+              <p class="text-xs text-slate-600 mt-1">48.480 dòng (`source_A` + `source_B`) + 72.485 sự kiện. Chạy đủ 3 Gates, EDA &amp; Phân rã Q3 vs Q4.</p>
+            </div>
+          </div>
+        </label>
+
+        <label class="cursor-pointer border-2 rounded-xl p-4 transition-all mode-card border-slate-200 hover:border-slate-300" data-mode="replay_test">
+          <div class="flex items-start gap-3">
+            <input type="radio" name="runMode" value="replay_test" class="mt-1 accent-blue-600" />
+            <div>
+              <div class="font-semibold text-slate-900">Chạy lại Replay (`replay_batch.csv`)</div>
+              <p class="text-xs text-slate-600 mt-1">Nạp bản sao lịch sử + 1.050 dòng lô replay <strong>2 lần liên tiếp</strong> để kiểm chứng Idempotency &amp; tháng 01/2026 = NA.</p>
+            </div>
+          </div>
+        </label>
+
+        <label class="cursor-pointer border-2 rounded-xl p-4 transition-all mode-card border-slate-200 hover:border-slate-300" data-mode="custom_upload">
+          <div class="flex items-start gap-3">
+            <input type="radio" name="runMode" value="custom_upload" class="mt-1 accent-blue-600" />
+            <div>
+              <div class="font-semibold text-slate-900">Tải lên tệp CSV mới</div>
+              <p class="text-xs text-slate-600 mt-1">Thử nghiệm tệp CSV tùy chọn (kể cả tệp lỗi hoặc <strong>thiếu cột bắt buộc</strong> để kiểm chứng Gate 1 STOP).</p>
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Custom Upload Zone -->
+      <div id="uploadBox" class="hidden mb-4 p-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <label for="csvFileInput" class="block text-sm font-semibold text-slate-700">Chọn tệp CSV giao dịch (cột chuẩn 12 trường hoặc source_B)</label>
+            <input id="csvFileInput" type="file" accept=".csv" class="mt-2 block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
+          </div>
+          <div class="text-xs text-slate-500">
+            Mẹo kiểm thử Gate 1: Tải lên tệp CSV thiếu cột <code>unit_price</code> để xác nhận Agent dừng an toàn và bảo toàn kết quả cũ.
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="runBtn" type="button" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold shadow-sm transition-all flex items-center gap-2 disabled:opacity-60">
+          <span id="runBtnSpinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <span id="runBtnText">Kích hoạt AI Agent phân tích</span>
+        </button>
+        <span id="runTimerText" class="text-sm text-slate-500"></span>
+      </div>
+    </section>
+
+    <!-- Scope Guardrail Notice -->
+    <section class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-900 flex items-start gap-3">
+      <span class="font-bold text-amber-700 shrink-0">⚠ Giới hạn phạm vi:</span>
+      <span>Dữ liệu chỉ bao phủ giao dịch bán (<code>COMPLETED</code>, <code>CANCELLED</code>, <code>RETURNED</code>), <strong>không có dữ liệu nhập, tồn kho hoặc hủy hàng</strong>. Agent tuyệt đối không tính tỷ lệ hủy hàng hay vòng quay tồn kho.</span>
+    </section>
+
+    <!-- Empty Prompt Before Run -->
+    <section id="emptyState" class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">
+      Nhấn <strong>"Kích hoạt AI Agent phân tích"</strong> ở trên để chạy xử lý trực tiếp trên máy chủ và xem trạng thái 3 chốt kiểm tra, đối soát dữ liệu, 6 KPI, biểu đồ tương tác và tải tệp kết quả.
+    </section>
+
+    <!-- Stop / Error Banner -->
+    <section id="stopBanner" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-5 text-rose-900">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-bold text-rose-800">🛑 AGENT ĐÃ DỪNG TẠI CHỐT KIỂM TRA (HUMAN-IN-THE-LOOP GATE)</h3>
+        <span id="stopElapsedBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-200 text-rose-900"></span>
+      </div>
+      <ul id="stopErrorList" class="mt-2 list-disc list-inside text-sm space-y-1"></ul>
+      <p class="mt-3 text-xs font-medium text-rose-700">✔ Kết quả hợp lệ trước đó trong vùng lưu trữ tạm được giữ nguyên, không bị ghi đè.</p>
+    </section>
+
+    <!-- Results Container -->
+    <div id="resultsContainer" class="hidden space-y-6">
+      <!-- 3 Gates Status -->
+      <section class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div id="gate1Card" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"></div>
+        <div id="gate2Card" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"></div>
+        <div id="gate3Card" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"></div>
+        <div id="perfCard" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"></div>
+      </section>
+
+      <!-- Replay Banner (shown only in replay_test) -->
+      <section id="replayBanner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-5"></section>
+
+      <!-- 6 KPI Cards -->
+      <section>
+        <h2 class="text-lg font-bold text-slate-900 mb-3">2. Bộ 6 KPI Chuẩn (Toàn kỳ, Q3 vs Q4/2025)</h2>
+        <div id="kpiCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- Reconciliation & EDA Stats -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-3">3. Đối soát Dữ liệu (`raw == clean + quarantine + duplicates`)</h3>
+          <div id="reconcileTableWrap" class="overflow-x-auto"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-3">4. Thống kê Mô tả `COMPLETED` (`ddof=1`) &amp; Tương quan</h3>
+          <div id="edaStatsWrap" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- Interactive Chart.js Charts -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-2">Biểu đồ 1: Xu hướng Doanh thu &amp; Lợi nhuận gộp theo Tháng</h3>
+          <div class="h-72"><canvas id="chartMonthly"></canvas></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-2">Biểu đồ 2: Đóng góp ΔGP Q3→Q4 theo Nhóm hàng (`category`)</h3>
+          <div class="h-72"><canvas id="chartCategoryDelta"></canvas></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-2">Biểu đồ 3: Top Cửa hàng kéo biến động ΔGP Q3→Q4</h3>
+          <div class="h-72"><canvas id="chartStoreDelta"></canvas></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-2">Biểu đồ 4: Cận hạn (≤ 3 ngày) vs Còn hạn (&gt; 3 ngày)</h3>
+          <div class="h-72"><canvas id="chartNearExpiry"></canvas></div>
+        </div>
+      </section>
+
+      <!-- Near Expiry Comparison & Hypotheses -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-3">5. So sánh Cận hạn (≤ 3 ngày) vs Còn hạn dài (&gt; 3 ngày)</h3>
+          <div id="nearExpiryTableWrap" class="overflow-x-auto"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-3">6. Kiểm chứng Giả thuyết &amp; Nhật ký Agent</h3>
+          <div id="hypothesesWrap" class="space-y-3 text-sm"></div>
+          <div class="mt-4 pt-3 border-t border-slate-200">
+            <div class="text-xs font-semibold text-slate-500 uppercase mb-2">Nhật ký thực thi (Execution Logs)</div>
+            <pre id="logsPre" class="text-xs bg-slate-900 text-emerald-300 rounded-xl p-3 overflow-x-auto max-h-44"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Download Artifacts -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-2">7. Tải xuống Tệp Kết quả vừa Xử lý</h3>
+        <p class="text-xs text-slate-500 mb-3">Tất cả tệp được sinh trực tiếp từ lần chạy vừa hoàn tất.</p>
+        <div id="downloadButtons" class="flex flex-wrap gap-2.5"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const charts = {};
+    const fmtInt = (v) => (v === "NA" || v === null || v === undefined || v === "") ? "NA" : Number(v).toLocaleString("vi-VN");
+    const fmtNum = (v, dec = 2) => (v === "NA" || v === null || v === undefined || v === "") ? "NA" : Number(v).toLocaleString("vi-VN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+    // Check API health
+    fetch("/api/health")
+      .then(r => r.json())
+      .then(d => {
+        const b = document.getElementById("apiHealthBadge");
+        b.textContent = d.has_source_a && d.has_source_b ? "● API Sẵn sàng (48.480 dòng)" : "● API Sẵn sàng";
+        b.classList.add("text-emerald-300");
+      })
+      .catch(() => {
+        const b = document.getElementById("apiHealthBadge");
+        b.textContent = "● Không kết nối được /api/health";
+        b.classList.add("text-rose-300");
+      });
+
+    // Mode radio styling
+    document.querySelectorAll('input[name="runMode"]').forEach(radio => {
+      radio.addEventListener("change", () => {
+        const val = radio.value;
+        document.querySelectorAll(".mode-card").forEach(card => {
+          const active = card.dataset.mode === val;
+          card.classList.toggle("border-blue-600", active);
+          card.classList.toggle("bg-blue-50/40", active);
+          card.classList.toggle("border-slate-200", !active);
+        });
+        document.getElementById("uploadBox").classList.toggle("hidden", val !== "custom_upload");
+      });
+    });
+
+    function destroyChart(key) {
+      if (charts[key]) {
+        charts[key].destroy();
+        delete charts[key];
+      }
+    }
+
+    function renderGateCard(elId, title, subtitle, status) {
+      const el = document.getElementById(elId);
+      const isPass = status === "PASS";
+      const badgeCls = isPass
+        ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+        : "bg-rose-100 text-rose-800 border-rose-200";
+      el.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase">${title}</span>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${status || "NA"}</span>
+        </div>
+        <div class="text-sm font-semibold text-slate-800 mt-2">${subtitle}</div>
+      `;
+    }
+
+    function renderResults(data) {
+      document.getElementById("emptyState").classList.add("hidden");
+
+      if (data.status !== "PASS") {
+        document.getElementById("stopBanner").classList.remove("hidden");
+        document.getElementById("stopElapsedBadge").textContent = `${data.elapsed_ms ?? 0} ms`;
+        const ul = document.getElementById("stopErrorList");
+        ul.innerHTML = (data.errors || ["Lỗi kiểm tra chốt kiểm soát."]).map(e => `<li>${e}</li>`).join("");
+        return;
+      }
+
+      document.getElementById("stopBanner").classList.add("hidden");
+      document.getElementById("resultsContainer").classList.remove("hidden");
+
+      // 3 Gates + Perf
+      renderGateCard("gate1Card", "Gate 1 • Schema", "Đủ 12 cột & khóa danh mục", data.gates?.gate1?.status);
+      renderGateCard("gate2Card", "Gate 2 • Đối soát", "raw == clean + quar + dup", data.gates?.gate2?.status);
+      renderGateCard("gate3Card", "Gate 3 • KPI & Guardrail", "Khớp phân rã & phạm vi", data.gates?.gate3?.status);
+      document.getElementById("perfCard").innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Hiệu năng chạy thật</span>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">${data.mode}</span>
+        </div>
+        <div class="text-xl font-bold text-slate-900 mt-1">${fmtNum(data.elapsed_ms, 1)} ms</div>
+      `;
+
+      // Replay banner
+      const rb = document.getElementById("replayBanner");
+      if (data.replay_check) {
+        rb.classList.remove("hidden");
+        const rc = data.replay_check;
+        rb.innerHTML = `
+          <div class="font-bold text-indigo-900 mb-1">♻ Kết quả Kiểm thử Lũy đẳng Replay (2 lần chạy liên tiếp)</div>
+          <div class="text-sm text-indigo-800 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>Lần 1: <strong>${fmtInt(rc.run1_clean_rows)}</strong> dòng sạch • Doanh thu: <strong>${fmtInt(rc.run1_total_revenue)} VNĐ</strong></div>
+            <div>Lần 2: <strong>${fmtInt(rc.run2_clean_rows)}</strong> dòng sạch • Bắt trùng: <strong>${fmtInt(rc.run2_duplicates_caught)}</strong> (${rc.run2_elapsed_ms} ms)</div>
+            <div>Kết luận: <strong class="${rc.idempotent ? "text-emerald-700" : "text-rose-700"}">${rc.idempotent ? "PASS — Lũy đẳng 100%, không tăng trùng khóa" : "FAIL"}</strong></div>
+          </div>
+        `;
+      } else {
+        rb.classList.add("hidden");
+      }
+
+      // 6 KPI Cards
+      const kpiGrid = document.getElementById("kpiCardsGrid");
+      kpiGrid.innerHTML = (data.kpis?.kpi_comparison_table || []).map(k => {
+        const isCurrency = k.unit === "VNĐ";
+        const isAov = k.unit === "VNĐ/giao dịch";
+        const fv = (val) => {
+          if (val === "NA") return "NA";
+          if (isCurrency) return `${fmtInt(val)} đ`;
+          if (isAov) return `${fmtNum(val, 2)} đ`;
+          return `${val}%`;
+        };
+        const deltaNum = k.delta_q4_minus_q3 === "NA" ? null : Number(k.delta_q4_minus_q3);
+        const deltaCls = deltaNum === null ? "text-slate-500" : (deltaNum < 0 ? "text-rose-600" : "text-emerald-600");
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500">${k.kpi_name}</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">${fv(k.full_year_2025)}</div>
+            <div class="mt-2 pt-2 border-t border-slate-100 text-xs flex items-center justify-between">
+              <span class="text-slate-500">Q3: <strong>${fv(k.q3_2025)}</strong> → Q4: <strong>${fv(k.q4_2025)}</strong></span>
+              <span class="font-bold ${deltaCls}">${k.pct_change_q3_to_q4 === "NA" ? "NA" : `${Number(k.pct_change_q3_to_q4) >= 0 ? "+" : ""}${k.pct_change_q3_to_q4}%`}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Reconciliation table
+      const rec = data.reconciliation || {};
+      const reasonsHtml = Object.entries(rec.quarantine_reasons || {})
+        .map(([k, v]) => `<span class="inline-block text-xs bg-slate-100 px-2 py-0.5 rounded mr-1 mb-1">${k}: <strong>${fmtInt(v)}</strong></span>`)
+        .join("");
+      document.getElementById("reconcileTableWrap").innerHTML = `
+        <table class="w-full text-sm">
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="py-1.5 text-slate-600">Tổng dòng thô đầu vào (<code>raw_rows</code>)</td><td class="py-1.5 text-right font-bold">${fmtInt(rec.raw_rows)}</td></tr>
+            <tr><td class="py-1.5 text-slate-600">Dòng sạch (<code>clean.csv</code>)</td><td class="py-1.5 text-right font-bold text-emerald-700">${fmtInt(rec.clean_rows)}</td></tr>
+            <tr><td class="py-1.5 text-slate-600">Dòng cách ly (<code>quarantine.csv</code>)</td><td class="py-1.5 text-right font-bold text-amber-700">${fmtInt(rec.quarantine_rows)}</td></tr>
+            <tr><td class="py-1.5 text-slate-600">Bản dư khử trùng (<code>duplicates.csv</code>)</td><td class="py-1.5 text-right font-bold text-slate-700">${fmtInt(rec.duplicate_rows)}</td></tr>
+            <tr><td class="py-1.5 text-slate-600">Khớp nối bảng (trước vs sau join)</td><td class="py-1.5 text-right font-bold">${rec.join_rows_matched && rec.join_revenue_matched ? "✔ 100%" : "✖ Lệch"} (${fmtInt(rec.revenue_after_join)} đ)</td></tr>
+            <tr><td class="py-1.5 text-slate-600">Ngoại lai hợp lệ giữ lại (SL / DT)</td><td class="py-1.5 text-right font-semibold">${fmtInt(rec.outlier_qty_count)} / ${fmtInt(rec.outlier_revenue_count)}</td></tr>
+          </tbody>
+        </table>
+        <div class="mt-3">${reasonsHtml}</div>
+      `;
+
+      // EDA Stats
+      const es = data.eda?.completed_revenue_stats || {};
+      const ec = data.eda?.correlation_shelf_vs_discount || {};
+      document.getElementById("edaStatsWrap").innerHTML = `
+        <table class="w-full text-sm">
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="py-1.5 text-slate-600">Số giao dịch <code>COMPLETED</code></td><td class="py-1.5 text-right font-bold">${fmtInt(es.count)}</td></tr>
+            <tr><td class="py-1.5 text-slate-600">Mean / Median doanh thu</td><td class="py-1.5 text-right font-bold">${fmtNum(es.mean, 2)} đ / ${fmtNum(es.median, 2)} đ</td></tr>
+            <tr><td class="py-1.5 text-slate-600">Độ lệch chuẩn mẫu (<code>ddof=1</code>)</td><td class="py-1.5 text-right font-bold">${fmtNum(es.std, 2)} đ</td></tr>
+            <tr><td class="py-1.5 text-slate-600">Min / P25 / P75 / Max</td><td class="py-1.5 text-right font-semibold">${fmtInt(es.min)} / ${fmtInt(es.p25)} / ${fmtInt(es.p75)} / ${fmtInt(es.max)} đ</td></tr>
+            <tr><td class="py-1.5 text-slate-600">Tương quan <code>shelf_days</code> vs <code>discount_rate</code></td><td class="py-1.5 text-right font-bold text-blue-700">Spearman ρ = ${ec.spearman_rho} (Pearson r = ${ec.pearson_r}, n=${fmtInt(ec.n_valid_pairs)})</td></tr>
+          </tbody>
+        </table>
+      `;
+
+      // Charts
+      renderCharts(data);
+
+      // Near expiry comparison table
+      const ne = data.near_expiry_comparison || [];
+      if (ne.length === 2) {
+        document.getElementById("nearExpiryTableWrap").innerHTML = `
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                <th class="py-2 text-left">Chỉ số</th>
+                <th class="py-2 text-right">Cận hạn (≤ 3 ngày)</th>
+                <th class="py-2 text-right">Còn hạn (&gt; 3 ngày)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="py-1.5">Giao dịch COMPLETED</td><td class="py-1.5 text-right font-bold">${fmtInt(ne[0].completed_tx)} (${ne[0].share_of_completed_pct}%)</td><td class="py-1.5 text-right">${fmtInt(ne[1].completed_tx)} (${ne[1].share_of_completed_pct}%)</td></tr>
+              <tr><td class="py-1.5">Tỷ lệ RETURNED</td><td class="py-1.5 text-right">${ne[0].returned_rate_pct}%</td><td class="py-1.5 text-right">${ne[1].returned_rate_pct}%</td></tr>
+              <tr><td class="py-1.5">Giảm giá bình quân</td><td class="py-1.5 text-right font-bold text-rose-600">${ne[0].avg_discount_rate_pct}%</td><td class="py-1.5 text-right">${ne[1].avg_discount_rate_pct}%</td></tr>
+              <tr><td class="py-1.5">Biên lợi nhuận (SUM(g)/SUM(r))</td><td class="py-1.5 text-right font-bold text-rose-600">${ne[0].gross_margin_pct}%</td><td class="py-1.5 text-right font-bold text-emerald-700">${ne[1].gross_margin_pct}%</td></tr>
+              <tr><td class="py-1.5">Số đơn lỗ gộp (g &lt; 0)</td><td class="py-1.5 text-right font-bold">${fmtInt(ne[0].loss_making_completed_tx)} (${ne[0].loss_making_completed_share_pct}%)</td><td class="py-1.5 text-right">${fmtInt(ne[1].loss_making_completed_tx)} (${ne[1].loss_making_completed_share_pct}%)</td></tr>
+              <tr><td class="py-1.5">Điểm sự kiện TB</td><td class="py-1.5 text-right">${ne[0].event_score_mean_completed}</td><td class="py-1.5 text-right">${ne[1].event_score_mean_completed}</td></tr>
+            </tbody>
+          </table>
+        `;
+      }
+
+      // Hypotheses & Logs
+      const h1 = data.hypotheses?.H1;
+      const h2 = data.hypotheses?.H2;
+      document.getElementById("hypothesesWrap").innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-800">H1 (Cận hạn ≤ 3 ngày &amp; xói mòn biên): <span class="text-emerald-700">${h1?.verdict || "NA"}</span></div>
+          <div class="text-xs text-slate-600 mt-1">Giảm giá TB ${h1?.evidence?.near_avg_discount_pct}% vs ${h1?.evidence?.regular_avg_discount_pct}% | Biên ${h1?.evidence?.near_gross_margin_pct}% vs ${h1?.evidence?.regular_gross_margin_pct}%.</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-800">H2 (Tập trung biến động Q3→Q4): <span class="text-emerald-700">${h2?.verdict || "NA"}</span></div>
+          <div class="text-xs text-slate-600 mt-1">Nhóm kéo giảm mạnh nhất: <strong>${h2?.evidence?.top_negative_category?.category || "NA"}</strong> (${h2?.evidence?.top_negative_category?.contribution_pct_of_total_delta || "NA"}%); Vùng: <strong>${h2?.evidence?.top_negative_region?.region || "NA"}</strong>; Cửa hàng: <strong>${h2?.evidence?.top_negative_store?.store_id || "NA"}</strong>.</div>
+        </div>
+      `;
+      document.getElementById("logsPre").textContent = (data.logs || []).join("\n");
+
+      // Download buttons
+      document.getElementById("downloadButtons").innerHTML = (data.artifacts_available || []).map(name => `
+        <a href="/api/download/${encodeURIComponent(name)}" download="${name}"
+           class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200 transition-colors">
+          ⬇ ${name}
+        </a>
+      `).join("");
+    }
+
+    function renderCharts(data) {
+      // 1. Monthly Trend
+      destroyChart("monthly");
+      const mt = data.eda?.monthly_trend || [];
+      charts.monthly = new Chart(document.getElementById("chartMonthly"), {
+        type: "bar",
+        data: {
+          labels: mt.map(x => x.month),
+          datasets: [
+            { label: "Doanh thu (triệu VNĐ)", data: mt.map(x => +(x.revenue / 1e6).toFixed(2)), backgroundColor: "rgba(37,99,235,0.75)" },
+            { label: "Lợi nhuận gộp (triệu VNĐ)", data: mt.map(x => +(x.gross_profit / 1e6).toFixed(2)), backgroundColor: "rgba(16,185,129,0.85)" }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 2. Category Delta GP
+      destroyChart("catDelta");
+      const cats = data.decomposition?.category || [];
+      charts.catDelta = new Chart(document.getElementById("chartCategoryDelta"), {
+        type: "bar",
+        data: {
+          labels: cats.map(x => x.category),
+          datasets: [{
+            label: "ΔGP Q4 - Q3 (triệu VNĐ)",
+            data: cats.map(x => +(Number(x.delta_gross_profit) / 1e6).toFixed(2)),
+            backgroundColor: cats.map(x => Number(x.delta_gross_profit) < 0 ? "rgba(220,38,38,0.8)" : "rgba(5,150,105,0.8)")
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 3. Top 10 Stores Delta GP
+      destroyChart("storeDelta");
+      const stores = (data.decomposition?.store || []).slice(0, 10);
+      charts.storeDelta = new Chart(document.getElementById("chartStoreDelta"), {
+        type: "bar",
+        data: {
+          labels: stores.map(x => `${x.store_id} (${x.region})`),
+          datasets: [{
+            label: "ΔGP Q4 - Q3 (triệu VNĐ)",
+            data: stores.map(x => +(Number(x.delta_gross_profit) / 1e6).toFixed(2)),
+            backgroundColor: stores.map(x => Number(x.delta_gross_profit) < 0 ? "rgba(220,38,38,0.8)" : "rgba(5,150,105,0.8)")
+          }]
+        },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false }
+      });
+
+      // 4. Near Expiry Comparison
+      destroyChart("nearExp");
+      const ne = data.near_expiry_comparison || [];
+      charts.nearExp = new Chart(document.getElementById("chartNearExpiry"), {
+        type: "bar",
+        data: {
+          labels: ne.map(x => x.group_label),
+          datasets: [
+            { label: "Giảm giá TB (%)", data: ne.map(x => Number(x.avg_discount_rate_pct)), backgroundColor: "rgba(245,158,11,0.85)" },
+            { label: "Biên lợi nhuận (%)", data: ne.map(x => Number(x.gross_margin_pct)), backgroundColor: "rgba(16,185,129,0.85)" },
+            { label: "Tỷ lệ đơn lỗ gộp (%)", data: ne.map(x => Number(x.loss_making_completed_share_pct)), backgroundColor: "rgba(220,38,38,0.8)" }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    document.getElementById("runBtn").addEventListener("click", async () => {
+      const mode = document.querySelector('input[name="runMode"]:checked').value;
+      const fileInput = document.getElementById("csvFileInput");
+      if (mode === "custom_upload" && (!fileInput.files || fileInput.files.length === 0)) {
+        alert("Vui lòng chọn một tệp CSV trước khi chạy chế độ tải tệp mới.");
+        return;
+      }
+
+      const btn = document.getElementById("runBtn");
+      const spinner = document.getElementById("runBtnSpinner");
+      const btnText = document.getElementById("runBtnText");
+      const timerEl = document.getElementById("runTimerText");
+
+      btn.disabled = true;
+      spinner.classList.remove("hidden");
+      btnText.textContent = "Đang xử lý dữ liệu thật...";
+      const t0 = performance.now();
+      timerEl.textContent = "Đang chạy pipeline Python...";
+
+      try {
+        const fd = new FormData();
+        fd.append("mode", mode);
+        if (mode === "custom_upload") {
+          fd.append("file", fileInput.files[0]);
+        }
+        const resp = await fetch("/api/run", { method: "POST", body: fd });
+        const data = await resp.json();
+        const clientMs = Math.round(performance.now() - t0);
+        timerEl.textContent = `Hoàn tất (Server: ${data.elapsed_ms} ms | Tổng phản hồi: ${clientMs} ms)`;
+        renderResults(data);
+      } catch (err) {
+        timerEl.textContent = `Lỗi gọi API: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add("hidden");
+        btnText.textContent = "Kích hoạt AI Agent phân tích";
+      }
+    });
+  </script>
+</body>
+</html>

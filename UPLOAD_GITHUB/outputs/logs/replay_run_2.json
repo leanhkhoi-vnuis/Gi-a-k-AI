@@ -1,0 +1,15 @@
+{
+  "run": 2,
+  "timestamp": "2026-12-05T16:54:53.624292+00:00",
+  "elapsed_ms": 2391.09,
+  "status": "PASS",
+  "raw_rows_processed": 47170,
+  "clean_rows": 46120,
+  "unique_clean_keys": 46120,
+  "duplicate_rows_caught_on_second_replay": 1050,
+  "quarantine_rows": 0,
+  "total_revenue": "12147105564",
+  "keys_identical_to_run1": true,
+  "revenue_identical_to_run1": true,
+  "clean_keys_sha256": "18bd8b50a2ba8855d9df8bec0acee3c4c065763570e27ddab67a72cd1e290f10"
+}

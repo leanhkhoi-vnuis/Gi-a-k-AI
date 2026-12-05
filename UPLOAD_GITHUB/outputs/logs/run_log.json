@@ -1,0 +1,286 @@
+{
+  "timestamp": "2026-12-05T16:35:54.913580+00:00",
+  "status": "PASS",
+  "elapsed_ms": 1683.19,
+  "sources": [
+    "source_A.csv",
+    "source_B.csv"
+  ],
+  "gate1": {
+    "status": "PASS",
+    "sources": {
+      "source_A.csv": {
+        "raw_columns": [
+          "record_id",
+          "record_date",
+          "store_id",
+          "product_id",
+          "customer_id",
+          "channel",
+          "quantity",
+          "unit_price",
+          "unit_cost",
+          "discount_rate",
+          "status",
+          "shelf_days_remaining"
+        ],
+        "missing_required_columns": [],
+        "status": "PASS"
+      },
+      "source_B.csv": {
+        "raw_columns": [
+          "src_record_id",
+          "src_record_date",
+          "src_store_id",
+          "src_product_id",
+          "src_customer_id",
+          "src_channel",
+          "src_quantity",
+          "src_unit_price",
+          "src_unit_cost",
+          "src_discount_rate",
+          "src_status",
+          "src_shelf_days_remaining"
+        ],
+        "missing_required_columns": [],
+        "status": "PASS"
+      }
+    },
+    "manifest_comparison": [
+      {
+        "logical_file": "context.csv",
+        "actual_file": "context - context.csv",
+        "expected_rows": 360,
+        "actual_rows": 360,
+        "rows_match": true,
+        "bytes_match": false,
+        "sha256_match": false
+      },
+      {
+        "logical_file": "events.csv",
+        "actual_file": "events - events.csv",
+        "expected_rows": 72485,
+        "actual_rows": 72485,
+        "rows_match": true,
+        "bytes_match": false,
+        "sha256_match": false
+      },
+      {
+        "logical_file": "items.csv",
+        "actual_file": "items.csv",
+        "expected_rows": 120,
+        "actual_rows": 120,
+        "rows_match": true,
+        "bytes_match": true,
+        "sha256_match": true
+      },
+      {
+        "logical_file": "parties.csv",
+        "actual_file": "parties.csv",
+        "expected_rows": 6000,
+        "actual_rows": 6000,
+        "rows_match": true,
+        "bytes_match": true,
+        "sha256_match": true
+      },
+      {
+        "logical_file": "replay_batch.csv",
+        "actual_file": "replay_batch.csv",
+        "expected_rows": 1050,
+        "actual_rows": 1050,
+        "rows_match": true,
+        "bytes_match": true,
+        "sha256_match": true
+      },
+      {
+        "logical_file": "source_A.csv",
+        "actual_file": "source_A.csv",
+        "expected_rows": 24000,
+        "actual_rows": 24000,
+        "rows_match": true,
+        "bytes_match": true,
+        "sha256_match": true
+      },
+      {
+        "logical_file": "source_B.csv",
+        "actual_file": "source_B.csv",
+        "expected_rows": 24480,
+        "actual_rows": 24480,
+        "rows_match": true,
+        "bytes_match": true,
+        "sha256_match": true
+      },
+      {
+        "logical_file": "targets.csv",
+        "actual_file": "targets.csv",
+        "expected_rows": 360,
+        "actual_rows": 360,
+        "rows_match": true,
+        "bytes_match": true,
+        "sha256_match": true
+      },
+      {
+        "logical_file": "units.csv",
+        "actual_file": "units.csv",
+        "expected_rows": 30,
+        "actual_rows": 30,
+        "rows_match": true,
+        "bytes_match": true,
+        "sha256_match": true
+      }
+    ],
+    "lookup_counts": {
+      "units": 30,
+      "items": 120,
+      "parties": 6000,
+      "targets": 360,
+      "context": 360,
+      "events_distinct_records": 36231
+    }
+  },
+  "gate2": {
+    "status": "PASS",
+    "row_reconciliation": {
+      "raw_rows": 48480,
+      "clean_rows": 45120,
+      "quarantine_rows": 2880,
+      "duplicate_rows": 480,
+      "sum_parts": 48480,
+      "matched": true
+    },
+    "join_reconciliation": {
+      "clean_rows": 45120,
+      "enriched_rows": 45120,
+      "rows_matched": true,
+      "revenue_before_join": "11885129350",
+      "revenue_after_join": "11885129350",
+      "revenue_matched": true
+    },
+    "monthly_store_reconciliation": {
+      "monthly_store_groups": 360,
+      "total_transactions": 45120,
+      "total_revenue": "11885129350",
+      "sum_revenue_target": "12271337479",
+      "expected_matched_target": "12271337479",
+      "matched": true
+    }
+  },
+  "metrics": {
+    "elapsed_ms": 1683.19,
+    "source_row_counts": {
+      "source_A.csv": 24000,
+      "source_B.csv": 24480
+    },
+    "raw_rows": 48480,
+    "clean_rows": 45120,
+    "quarantine_rows": 2880,
+    "duplicate_rows": 480,
+    "status_breakdown_clean": {
+      "CANCELLED": 3042,
+      "COMPLETED": 39834,
+      "RETURNED": 2244
+    },
+    "quarantine_reason_counts": {
+      "invalid_product_id_fk": 480,
+      "unparseable_unit_price": 480,
+      "discount_rate_out_of_range": 480,
+      "invalid_quantity_le_0_or_non_int": 480,
+      "invalid_record_date": 480,
+      "missing_store_id": 480
+    },
+    "outlier_qty_count": 87,
+    "outlier_revenue_count": 258,
+    "qty_iqr_upper_bound": "7",
+    "rev_iqr_upper_bound": "769176",
+    "total_revenue": "11885129350",
+    "total_cogs": "9568028652",
+    "total_gross_profit": "2317100698",
+    "events_stats": {
+      "total_event_rows": 72485,
+      "distinct_event_ids": 72485,
+      "distinct_records_with_events": 36231,
+      "invalid_score_rows": 0
+    },
+    "clean_records_with_events": 34055,
+    "clean_records_without_events": 11065
+  },
+  "gate3": {
+    "all_dimensions_reconcile": true,
+    "expected_total_delta_gp": "-250567638",
+    "dimension_sums": {
+      "category": {
+        "sum": "-250567638",
+        "matched": true
+      },
+      "store": {
+        "sum": "-250567638",
+        "matched": true
+      },
+      "region": {
+        "sum": "-250567638",
+        "matched": true
+      },
+      "channel": {
+        "sum": "-250567638",
+        "matched": true
+      },
+      "segment": {
+        "sum": "-250567638",
+        "matched": true
+      }
+    },
+    "monthly_store_reconciles_fy": true,
+    "monthly_store_reconciles_q3": true,
+    "monthly_store_reconciles_q4": true,
+    "scope_guardrail_no_inventory_spoilage_metrics": true,
+    "status": "PASS"
+  },
+  "task4_kpi_diagnostics": {
+    "timestamp": "2026-12-05T16:49:44.639155+00:00",
+    "status": "PASS",
+    "elapsed_ms": 1120.45,
+    "total_gp_delta_q4_minus_q3": "-250567638",
+    "artifacts": {
+      "kpi_summary_csv": "C:\\Users\\Admin\\OneDrive\\Đính kèm\\The khoile\\outputs\\data\\kpi_summary.csv",
+      "kpi_diagnostics_json": "C:\\Users\\Admin\\OneDrive\\Đính kèm\\The khoile\\outputs\\data\\kpi_diagnostics.json",
+      "chart_05": "C:\\Users\\Admin\\OneDrive\\Đính kèm\\The khoile\\outputs\\charts\\05_q3_q4_gp_contribution.png",
+      "report_04": "C:\\Users\\Admin\\OneDrive\\Đính kèm\\The khoile\\outputs\\reports\\04_kpi_diagnostics_report.md"
+    }
+  },
+  "task5_qa_replay": {
+    "timestamp": "2026-12-05T16:55:04.438709+00:00",
+    "status": "PASS",
+    "passed_tests": "8/8",
+    "elapsed_ms": 18079.94,
+    "benchmark_2_runs": [
+      {
+        "run": 1,
+        "status": "PASS",
+        "skill_01_data_prep_ms": 2442.96,
+        "skill_02_eda_ms": 1597.25,
+        "skill_03_kpi_diagnostics_ms": 1183.18,
+        "total_pipeline_ms": 5223.44,
+        "total_revenue": "11885129350",
+        "total_gp_delta": "-250567638"
+      },
+      {
+        "run": 2,
+        "status": "PASS",
+        "skill_01_data_prep_ms": 2375.78,
+        "skill_02_eda_ms": 1567.19,
+        "skill_03_kpi_diagnostics_ms": 1153.14,
+        "total_pipeline_ms": 5096.14,
+        "total_revenue": "11885129350",
+        "total_gp_delta": "-250567638"
+      }
+    ],
+    "artifacts": {
+      "test_results_json": "C:\\Users\\Admin\\OneDrive\\Đính kèm\\The khoile\\tests\\test_results.json",
+      "qa_report_tests_md": "C:\\Users\\Admin\\OneDrive\\Đính kèm\\The khoile\\tests\\qa_report.md",
+      "qa_report_outputs_md": "C:\\Users\\Admin\\OneDrive\\Đính kèm\\The khoile\\outputs\\reports\\05_qa_report.md",
+      "replay_run_1_json": "C:\\Users\\Admin\\OneDrive\\Đính kèm\\The khoile\\outputs\\logs\\replay_run_1.json",
+      "replay_run_2_json": "C:\\Users\\Admin\\OneDrive\\Đính kèm\\The khoile\\outputs\\logs\\replay_run_2.json",
+      "independent_kpi_audit_json": "C:\\Users\\Admin\\OneDrive\\Đính kèm\\The khoile\\outputs\\logs\\independent_kpi_audit.json"
+    }
+  }
+}

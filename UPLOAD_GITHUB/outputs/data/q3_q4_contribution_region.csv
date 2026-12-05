@@ -1,0 +1,4 @@
+﻿region,q3_completed_tx,q4_completed_tx,delta_completed_tx,q3_revenue,q4_revenue,delta_revenue,q3_gross_profit,q4_gross_profit,delta_gross_profit,pct_change_gp,contribution_pct_of_total_delta,q3_gross_margin_pct,q4_gross_margin_pct,q3_near_expiry_share_pct,q4_near_expiry_share_pct,q3_avg_discount_pct,q4_avg_discount_pct
+NAM,3303,3287,-16,1024635303,876161463,-148473840,215407793,98330591,-117077202,-54.35,46.72,21.02,11.22,25.46,26.83,11.34,16.16
+BAC,3474,3267,-207,1037632418,880419956,-157212462,215053388,145748746,-69304642,-32.23,27.66,20.73,16.55,25.71,25.25,11.57,15.83
+TRUNG,3390,3213,-177,1018338405,885656911,-132681494,210438585,146252791,-64185794,-30.50,25.62,20.66,16.51,26.46,26.83,11.64,15.79

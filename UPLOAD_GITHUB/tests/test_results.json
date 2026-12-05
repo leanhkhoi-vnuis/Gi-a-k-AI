@@ -1,0 +1,315 @@
+{
+  "timestamp": "2026-12-05T16:55:04.438709+00:00",
+  "status": "PASS",
+  "total_tests": 8,
+  "passed_tests": 8,
+  "elapsed_ms": 18079.94,
+  "test_cases": [
+    {
+      "test_id": "T1",
+      "name": "Chuẩn hóa dữ liệu (Trim, Uppercase, Ngày, Dấu phẩy hàng nghìn)",
+      "input": "D07-000006 ('14/02/2025'), D07-000007 (' u022 '), D07-000008 ('cancelled'), D07-000009 ('\"95,100\"'), ngày lỗi '2025-02-30'",
+      "expected": "Ngày -> '2025-02-14', store_id -> 'U022', status -> 'CANCELLED', unit_price -> '95100', ngày sai -> None",
+      "actual": "D07-000006=2025-02-14, D07-000007=U022, D07-000008=CANCELLED, D07-000009=95100, bad_date=None",
+      "status": "PASS",
+      "elapsed_ms": 123.76
+    },
+    {
+      "test_id": "T2",
+      "name": "Khử trùng bản lặp & Phát hiện xung đột nội dung",
+      "input": "duplicates.csv (480 bản dư nguồn B) + kịch bản giả lập 2 dòng trùng record_id 'D07-CONF-1' khác unit_price (76700 vs 99999)",
+      "expected": "duplicates.csv có đúng 480 dòng đủ source_file/source_row/reason; xung đột nội dung -> Gate 2 STOP",
+      "actual": "duplicates=480 (trace_ok=True), conflict_gate_status=STOP",
+      "status": "PASS",
+      "elapsed_ms": 493.29
+    },
+    {
+      "test_id": "T3",
+      "name": "Cách ly bản ghi lỗi & Đối soát 1 dòng nhiều lỗi",
+      "input": "quarantine.csv lịch sử + dòng test 'D07-ERR-1' vi phạm đồng thời 6 quy tắc (ngày sai, thiếu store_id, FK sai, qty=0, giá chữ, disc=1.5)",
+      "expected": "2.880 dòng cách ly lịch sử khớp đối soát 48.480; dòng đa lỗi chỉ đếm 1 dòng với >= 5 lý do nối bằng '; '",
+      "actual": "quarantine=2880, sum=48480, multi_row_count=1, reasons_in_row=6",
+      "status": "PASS",
+      "elapsed_ms": 645.91
+    },
+    {
+      "test_id": "T4",
+      "name": "Bảo toàn và gắn cờ ngoại lai hợp lệ",
+      "input": "Tập sạch clean.csv (45.120 dòng), kiểm tra giao dịch D07-019277 (quantity=150) và tổng cờ ngoại lai",
+      "expected": "D07-019277 được giữ lại (revenue=19,266,000, is_outlier_qty=1, is_outlier_revenue=1); giữ đủ 87 ngoại lai SL & 258 ngoại lai DT",
+      "actual": "D07-019277_qty=150, rev=19266000, flagged_qty=87, flagged_rev=258",
+      "status": "PASS",
+      "elapsed_ms": 4.63
+    },
+    {
+      "test_id": "T5",
+      "name": "Tổng hợp events & Nối bảng không nhân bản dòng/chỉ tiêu",
+      "input": "clean.csv -> clean_enriched.csv -> monthly_store_summary.csv (360 nhóm)",
+      "expected": "45.120 dòng & 11.885.129.350 VNĐ không đổi; 11.065 dòng không có event có event_count=0 & event_score_mean=''; không rò dòng cách ly; sum_target=12.271.337.479",
+      "actual": "enr_rows=45120, rev_enr=11,885,129,350, no_ev_na_ok=True, quar_leak=0, sum_tgt=12,271,337,479",
+      "status": "PASS",
+      "elapsed_ms": 222.12
+    },
+    {
+      "test_id": "T6",
+      "name": "Công thức KPI, ROUND_HALF_UP, mẫu số 0 = NA & Kiểm chứng độc lập",
+      "input": "round_half_up(10.5, 11.5), safe_div(100, 0), toàn bộ CANCELLED/RETURNED và kiểm chứng độc lập 18 phép KPI (6 KPI x 3 kỳ)",
+      "expected": "10.5->11, 11.5->12, mẫu số 0->'NA', CANCELLED/RETURNED có r=0 & c=0, 18/18 KPI khớp tuyệt đối với script độc lập",
+      "actual": "10.5->11, 11.5->12, div0->NA, non_comp_zero=True, indep_matched=18/18 (PASS)",
+      "status": "PASS",
+      "elapsed_ms": 252.96
+    },
+    {
+      "test_id": "T7",
+      "name": "Nạp lại replay_batch.csv 2 lần liên tiếp (Idempotency)",
+      "input": "replay_batch.csv (1.050 dòng: 1.000 mới 2026-01 + 50 trùng 2025) nạp 2 lần trên bản sao trạng thái",
+      "expected": "Lần 1 & Lần 2 cùng tập khóa sạch & tổng doanh thu; 2026-01 target/event_score_mean đều NA; lịch sử 2025 nguyên vẹn",
+      "actual": "Run1=46,120 khóa (rev=12,147,105,564), Run2=46,120 khóa (rev=12,147,105,564, dups_caught=1050), jan2026_na=True, history_untouched=True",
+      "status": "PASS",
+      "elapsed_ms": 5535.59
+    },
+    {
+      "test_id": "T8",
+      "name": "Thiếu cột bắt buộc (Gate 1 STOP & Bảo toàn kết quả cũ)",
+      "input": "File giả lập 'broken_missing_col.csv' thiếu cột 'unit_price' chạy vào thư mục có sẵn clean.csv hợp lệ trước đó",
+      "expected": "Gate 1 FAIL -> STOP, báo thiếu 'unit_price', và SHA-256 của clean.csv cũ giữ nguyên 100%",
+      "actual": "status=STOP, gate1=FAIL, missing=['unit_price'], prior_output_preserved=True",
+      "status": "PASS",
+      "elapsed_ms": 466.11
+    }
+  ],
+  "independent_kpi_audit": {
+    "status": "PASS",
+    "checked_kpis_count": 18,
+    "all_matched_exact": true,
+    "independent_kpis": {
+      "full_year_2025": {
+        "revenue": "11885129350",
+        "gross_profit": "2317100698",
+        "gross_margin_pct": "19.50",
+        "aov": "298366.45",
+        "target_achievement_pct": "96.85",
+        "near_expiry_share_pct": "26.13"
+      },
+      "q3_2025": {
+        "revenue": "3080606126",
+        "gross_profit": "640899766",
+        "gross_margin_pct": "20.80",
+        "aov": "303000.50",
+        "target_achievement_pct": "98.10",
+        "near_expiry_share_pct": "25.88"
+      },
+      "q4_2025": {
+        "revenue": "2642238330",
+        "gross_profit": "390332128",
+        "gross_margin_pct": "14.77",
+        "aov": "270527.11",
+        "target_achievement_pct": "96.60",
+        "near_expiry_share_pct": "26.30"
+      }
+    },
+    "comparisons": [
+      {
+        "period": "full_year_2025",
+        "kpi": "revenue",
+        "task4_value": "11885129350",
+        "independent_value": "11885129350",
+        "matched": true
+      },
+      {
+        "period": "full_year_2025",
+        "kpi": "gross_profit",
+        "task4_value": "2317100698",
+        "independent_value": "2317100698",
+        "matched": true
+      },
+      {
+        "period": "full_year_2025",
+        "kpi": "gross_margin_pct",
+        "task4_value": "19.50",
+        "independent_value": "19.50",
+        "matched": true
+      },
+      {
+        "period": "full_year_2025",
+        "kpi": "aov",
+        "task4_value": "298366.45",
+        "independent_value": "298366.45",
+        "matched": true
+      },
+      {
+        "period": "full_year_2025",
+        "kpi": "target_achievement_pct",
+        "task4_value": "96.85",
+        "independent_value": "96.85",
+        "matched": true
+      },
+      {
+        "period": "full_year_2025",
+        "kpi": "near_expiry_share_pct",
+        "task4_value": "26.13",
+        "independent_value": "26.13",
+        "matched": true
+      },
+      {
+        "period": "q3_2025",
+        "kpi": "revenue",
+        "task4_value": "3080606126",
+        "independent_value": "3080606126",
+        "matched": true
+      },
+      {
+        "period": "q3_2025",
+        "kpi": "gross_profit",
+        "task4_value": "640899766",
+        "independent_value": "640899766",
+        "matched": true
+      },
+      {
+        "period": "q3_2025",
+        "kpi": "gross_margin_pct",
+        "task4_value": "20.80",
+        "independent_value": "20.80",
+        "matched": true
+      },
+      {
+        "period": "q3_2025",
+        "kpi": "aov",
+        "task4_value": "303000.50",
+        "independent_value": "303000.50",
+        "matched": true
+      },
+      {
+        "period": "q3_2025",
+        "kpi": "target_achievement_pct",
+        "task4_value": "98.10",
+        "independent_value": "98.10",
+        "matched": true
+      },
+      {
+        "period": "q3_2025",
+        "kpi": "near_expiry_share_pct",
+        "task4_value": "25.88",
+        "independent_value": "25.88",
+        "matched": true
+      },
+      {
+        "period": "q4_2025",
+        "kpi": "revenue",
+        "task4_value": "2642238330",
+        "independent_value": "2642238330",
+        "matched": true
+      },
+      {
+        "period": "q4_2025",
+        "kpi": "gross_profit",
+        "task4_value": "390332128",
+        "independent_value": "390332128",
+        "matched": true
+      },
+      {
+        "period": "q4_2025",
+        "kpi": "gross_margin_pct",
+        "task4_value": "14.77",
+        "independent_value": "14.77",
+        "matched": true
+      },
+      {
+        "period": "q4_2025",
+        "kpi": "aov",
+        "task4_value": "270527.11",
+        "independent_value": "270527.11",
+        "matched": true
+      },
+      {
+        "period": "q4_2025",
+        "kpi": "target_achievement_pct",
+        "task4_value": "96.60",
+        "independent_value": "96.60",
+        "matched": true
+      },
+      {
+        "period": "q4_2025",
+        "kpi": "near_expiry_share_pct",
+        "task4_value": "26.30",
+        "independent_value": "26.30",
+        "matched": true
+      }
+    ]
+  },
+  "replay_runs": [
+    {
+      "run": 1,
+      "timestamp": "2026-12-05T16:54:53.618298+00:00",
+      "elapsed_ms": 2516.82,
+      "status": "PASS",
+      "raw_rows_processed": 49530,
+      "clean_rows": 46120,
+      "unique_clean_keys": 46120,
+      "duplicate_rows": 530,
+      "quarantine_rows": 2880,
+      "total_revenue": "12147105564",
+      "jan_2026_clean_rows": 1000,
+      "jan_2026_targets_all_na": true,
+      "jan_2026_events_all_na": true,
+      "clean_keys_sha256": "18bd8b50a2ba8855d9df8bec0acee3c4c065763570e27ddab67a72cd1e290f10"
+    },
+    {
+      "run": 2,
+      "timestamp": "2026-12-05T16:54:53.624292+00:00",
+      "elapsed_ms": 2391.09,
+      "status": "PASS",
+      "raw_rows_processed": 47170,
+      "clean_rows": 46120,
+      "unique_clean_keys": 46120,
+      "duplicate_rows_caught_on_second_replay": 1050,
+      "quarantine_rows": 0,
+      "total_revenue": "12147105564",
+      "keys_identical_to_run1": true,
+      "revenue_identical_to_run1": true,
+      "clean_keys_sha256": "18bd8b50a2ba8855d9df8bec0acee3c4c065763570e27ddab67a72cd1e290f10"
+    }
+  ],
+  "full_pipeline_benchmark_2_runs": [
+    {
+      "run": 1,
+      "status": "PASS",
+      "skill_01_data_prep_ms": 2442.96,
+      "skill_02_eda_ms": 1597.25,
+      "skill_03_kpi_diagnostics_ms": 1183.18,
+      "total_pipeline_ms": 5223.44,
+      "total_revenue": "11885129350",
+      "total_gp_delta": "-250567638"
+    },
+    {
+      "run": 2,
+      "status": "PASS",
+      "skill_01_data_prep_ms": 2375.78,
+      "skill_02_eda_ms": 1567.19,
+      "skill_03_kpi_diagnostics_ms": 1153.14,
+      "total_pipeline_ms": 5096.14,
+      "total_revenue": "11885129350",
+      "total_gp_delta": "-250567638"
+    }
+  ],
+  "bug_fixes": [
+    {
+      "bug_id": "BUG-01",
+      "title": "Xung đột giả khi khử trùng chuỗi thô giữa replay_batch.csv và dữ liệu lịch sử",
+      "before": "Nếu so sánh trực tiếp chuỗi thô khi khử trùng theo record_id, 4/50 bản ghi trùng với lịch sử trong replay_batch.csv (D07-000006 ngày '14/02/2025' vs '2025-02-14', D07-000007 ' u022 ' vs 'U022', D07-000008 'cancelled' vs 'CANCELLED', D07-000009 '\"95,100\"' vs '95100') bị nhận nhầm là trùng mã khác nội dung nghiệp vụ, kích hoạt Gate 2 STOP.",
+      "after": "Cài đặt hàm canonical_business_signature() chuẩn hóa ngày về YYYY-MM-DD, cắt khoảng trắng/chữ hoa mã & trạng thái, và chuyển số Decimal trước khi so sánh nội dung. Kết quả: 0/50 xung đột giả, Gate 2 PASS và khử trùng chính xác 100%."
+    },
+    {
+      "bug_id": "BUG-02",
+      "title": "ZeroDivisionError trong build_quality_report_md() khi toàn bộ lô đầu vào bị cách ly (clean_rows = 0)",
+      "before": "Khi chạy test T3 với lô giả lập 1 dòng lỗi toàn bộ (clean_rows = 0), hàm build_quality_report_md() chia trực tiếp cnt / rr['clean_rows'] gây lỗi ZeroDivisionError: division by zero và làm sập pipeline.",
+      "after": "Thêm hàm bảo vệ pct_or_na(part, whole) trả về 'NA' khi mẫu số = 0 trong src/skill_01_data_prep.py. Kết quả: Pipeline xử lý an toàn cả khi 100% lô đầu vào bị cách ly, T3 PASS."
+    },
+    {
+      "bug_id": "BUG-03",
+      "title": "Hàm định dạng lượng tử thập phân trong skill_03_kpi_diagnostics.py",
+      "before": "Biểu thức Decimal('1.' + '0'*places).normalize() trong dec_str() khiến mọi places > 0 bị chuẩn hóa thành 1; đồng thời chú thích tĩnh ban đầu giả định nhóm cận hạn có tỷ lệ RETURNED cao hơn nhóm còn hạn.",
+      "after": "Sửa lượng tử thành Decimal('0.' + '0'*(places - 1) + '1') đảm bảo đúng 2 chữ số thập phân (AOV, %) và sinh động nhận xét từ dữ liệu thực tế (4.85% ở <= 3 ngày vs 5.02% ở > 3 ngày, chênh -0.17 điểm %)."
+    }
+  ]
+}

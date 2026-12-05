@@ -1,0 +1,7 @@
+﻿kpi_id,kpi_name,unit,full_year_2025,q3_2025,q4_2025,delta_q4_minus_q3,pct_change_q3_to_q4
+total_revenue,Tổng doanh thu,VNĐ,11885129350,3080606126,2642238330,-438367796,-14.23
+total_gross_profit,Tổng lợi nhuận gộp,VNĐ,2317100698,640899766,390332128,-250567638,-39.10
+gross_margin_pct,Biên lợi nhuận,%,19.50,20.80,14.77,-6.03,-28.99
+aov,Giá trị giao dịch hoàn tất bình quân (AOV),VNĐ/giao dịch,298366.45,303000.50,270527.11,-32473.39,-10.72
+target_achievement_pct,Tỷ lệ hoàn thành chỉ tiêu,%,96.85,98.10,96.60,-1.5,-1.53
+near_expiry_share_pct,Tỷ trọng bán cận hạn (<= 3 ngày),%,26.13,25.88,26.30,0.42,1.62
